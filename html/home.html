@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprint AI - Home</title>
+  <link rel="icon" type="image/png" href="../img/logo-dark-theme-login.png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar-bg: #0d1b2a;
+      --sidebar-hover: #1b263b;
+      --sidebar-text: #d9e3f0;
+      --accent-blue: #007bff;
+      --chat-bg: #0f202f;
+      --chat-header-bg: #162c4a;
+      --chat-input-bg: #1a324f;
+      --chat-border: #2e4a6f;
+      --card-bg: rgba(15,32,47,0.7);
+      --feature-card-bg: rgba(52,160,227,0.1);
+    }
+
+    body {
+      background-color: var(--chat-bg);
+      color: var(--sidebar-text);
+      overflow: hidden;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 250px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #sidebar.hidden { left: -250px; }
+
+    #sidebar .menu-items { flex-grow: 1; }
+    #sidebar .menu-items a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 20px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    #sidebar .menu-items a:hover { background-color: var(--sidebar-hover); color: var(--accent-blue); }
+
+    #sidebar .footer {
+      border-top: 1px solid var(--chat-border);
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+    #sidebar .footer a {
+      color: var(--sidebar-text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 0;
+      cursor: pointer;
+      text-align: left;
+    }
+    #sidebar .footer a:hover { color: var(--accent-blue); }
+
+    /* Conteúdo principal */
+    #content {
+      margin-left: 250px;
+      transition: all 0.3s;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 90px; /* espaço para barra de digitação */
+      overflow-y: auto;
+    }
+    #content.expanded { margin-left: 0; }
+
+    /* Header */
+    .chat-header {
+      background-color: var(--chat-header-bg);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--chat-border);
+      color: var(--sidebar-text);
+    }
+    .chat-header button {
+      border: none;
+      background: none;
+      font-size: 24px;
+      color: var(--sidebar-text);
+    }
+
+    /* Feature Cards */
+    .feature-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      padding: 15px 20px;
+      background-color: var(--chat-bg);
+    }
+    .feature-card {
+      width: 180px;
+      background-color: var(--feature-card-bg);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+      transition: transform 0.2s, background-color 0.2s;
+      color: var(--sidebar-text);
+      cursor: pointer;
+    }
+    .feature-card:hover {
+      transform: translateY(-3px);
+      background-color: rgba(52,160,227,0.15);
+    }
+    .feature-card i { font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--accent-blue); }
+
+    /* Card Novo Chat personalizado */
+    .new-chat-card {
+      width: 160px;
+      background-color: rgba(52,160,227,0.15); /* semitransparente */
+      padding: 1rem;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      margin: 20px auto 0 auto;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+      color: var(--sidebar-text);
+    }
+    .new-chat-card:hover {
+      transform: translateY(-3px);
+      background-color: rgba(52,160,227,0.3);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }
+    .new-chat-card i {
+      font-size: 1.8rem;
+      color: #34A0E3;
+      margin-bottom: 5px;
+    }
+    .new-chat-card h6 { margin: 5px 0 0 0; }
+    .new-chat-card p {
+      font-size: 0.85rem;
+      margin-top: 5px;
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* Barra de digitação fixa */
+    .chat-input {
+      padding: 15px;
+      background-color: var(--chat-input-bg);
+      border-top: 1px solid var(--chat-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: fixed;
+      bottom: 0;
+      left: 250px;
+      right: 0;
+      z-index: 10;
+      transition: left 0.3s;
+    }
+    .chat-input.full-width { left: 0; } /* quando sidebar oculta */
+
+    .chat-input input {
+      flex-grow: 1;
+      border: 1px solid var(--chat-border);
+      border-radius: 20px;
+      padding: 10px 15px;
+      background-color: var(--chat-bg);
+      color: var(--sidebar-text);
+    }
+    .chat-input button {
+      border: none;
+      background-color: var(--accent-blue);
+      color: white;
+      border-radius: 20px;
+      padding: 10px 20px;
+    }
+
+    @media (max-width: 768px) {
+      #sidebar { width: 200px; }
+      #sidebar.hidden { left: -200px; }
+      #content { margin-left: 0; padding-bottom: 90px; }
+      .chat-input { left: 0; }
+      .feature-card { width: 100%; max-width: 250px; }
+      .new-chat-card { width: 80%; max-width: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div>
+      <h4 class="p-3" style="font-weight: 300;">
+        <img src="../img/logo-dark-theme.png" alt="Logo"> 
+        Sprint <strong style="color: #34A0E3;"><b>AI</b></strong>
+      </h4>
+      <div class="menu-items">
+        <a href="#"><i class="bi bi-house"></i> Início</a>
+        <a href="./new-chat.html"><i class="bi bi-plus-square"></i> Novo chat</a>
+        <a href="#"><i class="bi bi-chat-left-text"></i> Meus chats</a>
+        <a href="./access-keys.html"><i class="bi bi-key-fill"></i> Chaves de acesso</a>
+        <a href="#"><i class="bi bi-gear"></i> Configurações</a>
+      </div>
+    </div>
+
+    <div class="footer">
+      <a href="#"><i class="bi bi-person-circle"></i> Carlos Mendes</a>
+      <a href="#"><i class="bi bi-question-circle"></i> Ajuda</a>
+      <a href="index.html" class="text-danger"><i class="bi bi-box-arrow-right"></i> Sair</a>
+    </div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div id="content">
+    <div class="chat-header">
+      <button id="toggleSidebar"><i class="bi bi-list"></i></button>
+      <h5 style="font-weight: 300;">
+        <img src="../img/logo-dark-theme.png" alt="Logo"> 
+      </h5>
+    </div>
+
+    <br><br><br>
+    <div class="feature-cards">
+      <div class="feature-card">
+        <i class="bi bi-chat-left-text-fill"></i>
+        <h6>Gerenciamento de Chats</h6>
+        <p>Crie, visualize e organize seus chats rapidamente.</p>
+      </div>
+      <div class="feature-card">
+        <i class="bi bi-key-fill"></i>
+        <h6>Integração Inteligente</h6>
+        <p>Conecte em ferramentas para agilizar sua sprint.</p>
+      </div>
+      <div class="feature-card">
+        <i class="bi bi-file-earmark-code"></i>
+        <h6>Suporte em Códigos</h6>
+        <p>Acelere o desenvolvimento com IA.</p>
+      </div>
+    </div>
+
+    <!-- Card Novo Chat personalizado -->
+    <a href="./new-chat.html" class="text-decoration-none">
+      <div class="new-chat-card">
+        <i class="bi bi-plus-circle"></i>
+        <h6>Novo Chat</h6>
+        <p>aqui para iniciar uma nova conversa</p>
+      </div>
+    </a>
+
+    <!-- Barra de digitação fixa no rodapé -->
+    <div class="chat-input" id="chatInput">
+      <input type="text" placeholder="Pergunte alguma coisa...">
+      <button style="background-color: #34A0E3;"><i class="bi bi-send-fill"></i></button>
+    </div>
+  </div>
+
+<script>
+  const toggleBtn = document.getElementById('toggleSidebar');
+  const sidebar = document.getElementById('sidebar');
+  const content = document.getElementById('content');
+  const chatInput = document.getElementById('chatInput');
+
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('hidden');
+    content.classList.toggle('expanded');
+    // Ajusta barra de digitação para tela inteira se sidebar oculta
+    if (sidebar.classList.contains('hidden')) {
+      chatInput.classList.add('full-width');
+    } else {
+      chatInput.classList.remove('full-width');
+    }
+  });
+</script>
+
+</body>
+</html>
